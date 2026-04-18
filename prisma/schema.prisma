@@ -9,9 +9,119 @@ datasource db {
 }
 
 model User {
+  id                   String            @id @default(cuid())
+  email                String            @unique
+  name                 String?
+  image                String?
+  role                 String            @default("member") // system-level role: admin, member
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  workspaceMemberships WorkspaceMember[]
+  projectMemberships   ProjectMember[]
+  assignedIssues       Issue[]           @relation("IssueAssignee")
+  createdIssues        Issue[]           @relation("IssueCreator")
+  ownedWorkspaces      Workspace[]       @relation("WorkspaceOwner")
+}
+
+model Workspace {
+  id        String            @id @default(cuid())
+  name      String
+  slug      String            @unique @db.VarChar(20)
+  ownerId   String?
+  owner     User?             @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  deletedAt DateTime?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  members   WorkspaceMember[]
+  projects  Project[]
+
+  @@index([slug])
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String    @default("member") // owner, admin, member, viewer
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  workspaceId String
+  name        String
+  prefix      String          @db.VarChar(5)
+  deletedAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  members     ProjectMember[]
+  issues      Issue[]
+
+  @@unique([workspaceId, prefix])
+  @@index([workspaceId])
+}
+
+model ProjectMember {
   id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
+  projectId String
+  userId    String
+  role      String   @default("member") // admin, member, viewer
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+  @@index([userId])
+}
+
+// Stub model — full CRUD implemented in HAP-10.
+// Required here for cascade soft-delete from Workspace/Project.
+model Issue {
+  id          String    @id @default(cuid())
+  identifier  String
+  workspaceId String
+  projectId   String
+  title       String    @db.VarChar(255)
+  description String?   @db.Text
+  status      String    @default("todo")
+  priority    String    @default("P2")
+  rank        String    @default("a")
+  version     Int       @default(1)
+  assigneeId  String?
+  createdBy   String
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee    User?     @relation("IssueAssignee", fields: [assigneeId], references: [id])
+  creator     User      @relation("IssueCreator", fields: [createdBy], references: [id])
+  comments    Comment[]
+
+  @@unique([projectId, identifier])
+  @@index([workspaceId])
+  @@index([projectId])
+  @@index([assigneeId])
+  @@index([status])
+}
+
+// Stub model — full CRUD implemented in HAP-31.
+model Comment {
+  id        String    @id @default(cuid())
+  content   String    @db.Text
+  issueId   String
+  authorId  String
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  issue     Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
 }
