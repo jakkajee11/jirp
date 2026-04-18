@@ -47,21 +47,21 @@ Your project management tool.
 
 ## Available Scripts
 
-| Script             | Description                                  |
-| ------------------ | -------------------------------------------- |
-| `npm run dev`      | Start Next.js development server             |
-| `npm run build`    | Build for production                         |
-| `npm run start`    | Start production server                      |
-| `npm run lint`     | Run ESLint                                   |
-| `npm run format`   | Format code with Prettier                    |
-| `npm run format:check` | Check formatting without writing         |
-| `npm run typecheck` | Run TypeScript type checking               |
-| `npm run db:up`    | Start PostgreSQL via Docker Compose          |
-| `npm run db:down`  | Stop PostgreSQL                              |
-| `npm run db:migrate` | Run Prisma migrations (dev)              |
-| `npm run db:deploy` | Run Prisma migrations (production)          |
-| `npm run db:generate` | Regenerate Prisma client                |
-| `npm run db:studio` | Open Prisma Studio                         |
+| Script                 | Description                         |
+| ---------------------- | ----------------------------------- |
+| `npm run dev`          | Start Next.js development server    |
+| `npm run build`        | Build for production                |
+| `npm run start`        | Start production server             |
+| `npm run lint`         | Run ESLint                          |
+| `npm run format`       | Format code with Prettier           |
+| `npm run format:check` | Check formatting without writing    |
+| `npm run typecheck`    | Run TypeScript type checking        |
+| `npm run db:up`        | Start PostgreSQL via Docker Compose |
+| `npm run db:down`      | Stop PostgreSQL                     |
+| `npm run db:migrate`   | Run Prisma migrations (dev)         |
+| `npm run db:deploy`    | Run Prisma migrations (production)  |
+| `npm run db:generate`  | Regenerate Prisma client            |
+| `npm run db:studio`    | Open Prisma Studio                  |
 
 ## One-time Husky Setup
 
